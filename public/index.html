@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: #f1f5f9; 
+    }
+    .header { 
+      background: white; 
+      padding: 20px; 
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 { color: #1E293B; font-size: 24px; }
+    .logout-btn { 
+      background: #EF4444; 
+      color: white; 
+      border: none; 
+      padding: 10px 20px; 
+      border-radius: 8px; 
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+    .stats-grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); 
+      gap: 20px; 
+      margin-bottom: 30px;
+    }
+    .stat-card { 
+      background: white; 
+      padding: 25px; 
+      border-radius: 12px; 
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      border-right: 4px solid #3B82F6;
+    }
+    .stat-value { 
+      font-size: 32px; 
+      font-weight: bold; 
+      color: #1E293B; 
+      margin-bottom: 5px;
+    }
+    .stat-label { color: #64748B; font-size: 14px; }
+    .content-box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .loading { text-align: center; padding: 60px; color: #64748B; }
+    .error { 
+      background: #FEE2E2; 
+      color: #EF4444; 
+      padding: 20px; 
+      border-radius: 8px; 
+      text-align: center; 
+    }
+  </style>
+</head>
+<body>
+ <script>
+  const token = localStorage.getItem('token');
+  console.log('1. Token exists:', !!token);
+
+  async function loadStats() {
+    const container = document.getElementById('stats');
+    console.log('2. Loading stats...');
+    
+    try {
+      console.log('3. Fetching with token:', token.substring(0, 20) + '...');
+      
+      const response = await fetch('/api/dashboard', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      
+      console.log('4. Response status:', response.status);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.log('5. Error response:', errorText);
+        throw new Error('فشل تحميل البيانات');
+      }
+      
+      const data = await response.json();
+      console.log('6. Data received:', data);
+      
+      container.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-value">${data.sales.toLocaleString()} ج.م</div>
+          <div class="stat-label">المبيعات</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${data.profit.toLocaleString()} ج.م</div>
+          <div class="stat-label">الأرباح</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${data.customers}</div>
+          <div class="stat-label">العملاء</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${data.products}</div>
+          <div class="stat-label">المنتجات</div>
+        </div>
+      `;
+    } catch (error) {
+      console.log('7. Error:', error.message);
+      container.innerHTML = `<div class="error">${error.message}</div>`;
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.replace('/');
+  }
+
+  // Load on start
+  loadStats();
+</script>
+</body>
+</html>

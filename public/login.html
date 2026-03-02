@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+      min-height: 100vh; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+    }
+    .login-box { 
+      background: white; 
+      padding: 40px; 
+      border-radius: 20px; 
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2); 
+      width: 90%; 
+      max-width: 400px; 
+      text-align: center; 
+    }
+    .logo { font-size: 64px; margin-bottom: 20px; }
+    h1 { color: #1E293B; margin-bottom: 10px; }
+    .subtitle { color: #64748B; margin-bottom: 30px; }
+    input { 
+      width: 100%; 
+      padding: 15px; 
+      margin-bottom: 15px; 
+      border: 2px solid #E2E8F0; 
+      border-radius: 10px; 
+      font-size: 16px; 
+    }
+    input:focus { outline: none; border-color: #3B82F6; }
+    button { 
+      width: 100%; 
+      padding: 15px; 
+      background: #3B82F6; 
+      color: white; 
+      border: none; 
+      border-radius: 10px; 
+      font-size: 16px; 
+      cursor: pointer; 
+      font-weight: 600;
+    }
+    button:hover { background: #2563EB; }
+    .error { 
+      background: #FEE2E2; 
+      color: #EF4444; 
+      padding: 12px; 
+      border-radius: 8px; 
+      margin-bottom: 15px; 
+      display: none; 
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="logo">💼</div>
+    <h1>نظام المحاسبة</h1>
+    <p class="subtitle">تسجيل الدخول للمتابعة</p>
+    
+    <div class="error" id="error"></div>
+    
+    <input type="text" id="username" placeholder="اسم المستخدم" value="admin">
+    <input type="password" id="password" placeholder="كلمة المرور" value="admin123">
+    <button onclick="login()" id="btn">تسجيل الدخول</button>
+  </div>
+
+  <script>
+    // Check if already logged in
+    if (localStorage.getItem('token')) {
+      window.location.replace('/app');
+    }
+
+    async function login() {
+      const btn = document.getElementById('btn');
+      const error = document.getElementById('error');
+      
+      btn.textContent = 'جاري التحميل...';
+      btn.disabled = true;
+      error.style.display = 'none';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'فشل تسجيل الدخول');
+        }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        window.location.replace('/app');
+
+      } catch (err) {
+        error.textContent = err.message;
+        error.style.display = 'block';
+        btn.textContent = 'تسجيل الدخول';
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('password').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') login();
+    });
+  </script>
+</body>
+</html>

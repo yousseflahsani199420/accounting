@@ -1,0 +1,21 @@
+accounting-app/
+├── package.json
+├── server.js
+├── database.js
+├── middleware/
+│   └── auth.js
+├── public/
+│   ├── index.html
+│   ├── login.html
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       ├── app.js
+│       ├── dashboard.js
+│       ├── customers.js
+│       ├── products.js
+│       ├── invoices.js
+│       ├── reports.js
+│       └── utils.js
+└── database/
+    └── (auto-created)
